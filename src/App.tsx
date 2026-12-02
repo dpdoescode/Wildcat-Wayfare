@@ -3,6 +3,9 @@ import { Layout } from './components/Layout';
 import { buttonClass, ErrorNote } from './components/ui';
 import { useAuth, useUser } from './hooks/auth';
 import { ProfilesContext, useProfilesListener } from './hooks/live';
+import { NewPlanPage } from './pages/NewPlanPage';
+import { PeoplePage } from './pages/PeoplePage';
+import { PlansPage } from './pages/PlansPage';
 import { PostTripPage } from './pages/PostTripPage';
 import { ProfilePage, ProfileSetupPage } from './pages/ProfilePage';
 import { RidesPage } from './pages/RidesPage';
@@ -13,12 +16,12 @@ const NotFound = () => (
   <div className="flex flex-col items-start gap-3">
     <p className="text-lg font-medium">This page doesn’t exist.</p>
     <Link to="/" className={buttonClass('secondary', true)}>
-      Go to rides
+      Go to break plans
     </Link>
   </div>
 );
 
-/** Signed in: load everyone's profiles, and ask for yours before showing any rides. */
+/** Signed in: load everyone's profiles, and ask where you'll be over break before showing anything else. */
 const SignedInApp = () => {
   const user = useUser();
   const profiles = useProfilesListener();
@@ -33,14 +36,17 @@ const SignedInApp = () => {
 
   return (
     <ProfilesContext value={profiles.data}>
-      {!profiles.data.has(user.email) ? (
+      {!profiles.data.get(user.email)?.breakStatus ? (
         <ProfileSetupPage />
       ) : (
         <BrowserRouter>
           <Layout>
             <Routes>
-              <Route path="/" element={<RidesPage />} />
-              <Route path="/post" element={<PostTripPage />} />
+              <Route path="/" element={<PlansPage />} />
+              <Route path="/plans/new" element={<NewPlanPage />} />
+              <Route path="/people" element={<PeoplePage />} />
+              <Route path="/rides" element={<RidesPage />} />
+              <Route path="/rides/new" element={<PostTripPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

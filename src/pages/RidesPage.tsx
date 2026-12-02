@@ -25,10 +25,11 @@ export const RidesPage = () => {
   return (
     <>
       <PageTitle title="Rides">
-        <Link to="/post" className={buttonClass('primary')}>
+        <Link to="/rides/new" className={buttonClass('primary')}>
           Offer a ride
         </Link>
       </PageTitle>
+      <p className="-mt-2 text-ink-2">Share the drive with other students heading the same way, and split the gas.</p>
       {posted && <Notice>Your ride is posted: {posted}. Riders can join it now.</Notice>}
       {trips.status === 'loading' && <Loading />}
       {trips.status === 'error' && <ErrorNote />}
@@ -83,7 +84,7 @@ export const RidesPage = () => {
           ) : (
             <Empty>
               {others.length ? 'No rides match that yet.' : 'No upcoming rides yet.'} Driving home for break?{' '}
-              <Link to="/post" className="font-medium text-accent underline">
+              <Link to="/rides/new" className="font-medium text-accent underline">
                 Offer your empty seats
               </Link>{' '}
               and get gas money back.

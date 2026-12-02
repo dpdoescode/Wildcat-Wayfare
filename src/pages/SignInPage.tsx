@@ -5,9 +5,9 @@ import { useAuth } from '../hooks/auth';
 import { trackSignInPage } from '../services/analytics';
 
 const steps = [
-  ['Only Northwestern students', 'Everyone signs in with a Northwestern Google account and shows their year and major.'],
-  ['Find a ride home, or offer one', 'Drivers going home anyway post their empty seats. Riders join in one tap.'],
-  ['A fair, fixed price', 'Gas is split across the car. Your price is set when you join and never goes up.'],
+  ['See who’s around', 'Staying on campus, or home in the same city? Find other students who’ll be there too.'],
+  ['Join a plan, or start one', 'Movie nights, a day in Chicago, a weekend road trip. Say you’re in with one tap.'],
+  ['Share the ride', 'Heading the same way? Split the gas with students going there too.'],
 ];
 
 export const SignInPage = ({ error }: { error: string | null }) => {
@@ -18,10 +18,10 @@ export const SignInPage = ({ error }: { error: string | null }) => {
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-8 px-6 py-12">
       <Wordmark />
       <div className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Share the drive home for break.</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Don’t spend break on your own.</h1>
         <p className="text-ink-2">
-          Carpools with other Northwestern students for Thanksgiving, winter and spring break. Split the gas with people
-          you can trust.
+          Find other Northwestern students to spend Thanksgiving, winter or spring break with, on campus, in Chicago, or
+          on the road. Everyone here is a verified Northwestern student.
         </p>
       </div>
       <ol className="flex flex-col gap-3">

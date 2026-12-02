@@ -2,6 +2,16 @@
 
 Every change to Wildcat Wayfare that users could notice. Use a `## YYYY-MM-DD — Title` heading, then one `- ` bullet per change. Mention the feedback that prompted a change when there was some.
 
+## 2026-12-02 — Find people to spend break with
+
+The app is now about not spending break alone. Rides are one part of it.
+
+- New home page, Break plans: students post things to do over break (on campus, in Chicago, or a trip away) and others tap "I'm in". Hosts can cancel, and everyone going is told.
+- New People page: students who'll be in the same place over break, with shared interests first and a "Say hi" email link. You can hide yourself from it.
+- Profiles now ask where you'll be over break (staying on campus, going home, or traveling, and the city) and what you're into. Existing students are asked once on their next visit.
+- Plans show the host's profile and who's going, and people in a plan get an "email the group" link.
+- Rides moved to their own tab.
+
 ## 2026-12-02 — Rides only, with more to trust
 
 Changes from the first round of user feedback.

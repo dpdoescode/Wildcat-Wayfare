@@ -81,12 +81,63 @@ service cloud.firestore {
       allow delete: if isNorthwestern() && resource.data.driverEmail == me();
     }
 
-    // What other students see about you on a ride. Each person writes only their own.
+    // Things to do together over break. Same shape of rules as trips: join or leave yourself; the host cancels.
+    match /plans/{planId} {
+      allow read: if isNorthwestern();
+
+      allow create: if isNorthwestern()
+        && request.resource.data.keys().hasOnly(['title', 'kind', 'place', 'date', 'time', 'spots', 'cost', 'note', 'hostEmail', 'hostName', 'going', 'cancelled', 'createdAt'])
+        && request.resource.data.hostEmail == me()
+        && request.resource.data.going == []
+        && request.resource.data.cancelled == false
+        && request.resource.data.kind in ['campus', 'chicago', 'trip']
+        && request.resource.data.spots is int && request.resource.data.spots >= 0 && request.resource.data.spots <= 50
+        && request.resource.data.cost is int && request.resource.data.cost >= 0 && request.resource.data.cost <= 2000
+        && shortText(request.resource.data.title, 100) && request.resource.data.title.size() > 0
+        && shortText(request.resource.data.place, 100)
+        && isDay(request.resource.data.date)
+        && shortText(request.resource.data.time, 5)
+        && shortText(request.resource.data.hostName, 100)
+        && shortText(request.resource.data.note, 500)
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isNorthwestern()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['going'])
+        && (
+          (
+            resource.data.cancelled == false
+            && !(me() in resource.data.going)
+            && me() != resource.data.hostEmail
+            && request.resource.data.going.size() == resource.data.going.size() + 1
+            && (resource.data.spots == 0 || request.resource.data.going.size() <= resource.data.spots)
+            && request.resource.data.going.hasAll(resource.data.going)
+            && me() in request.resource.data.going
+          ) || (
+            me() in resource.data.going
+            && request.resource.data.going.size() == resource.data.going.size() - 1
+            && resource.data.going.hasAll(request.resource.data.going)
+            && !(me() in request.resource.data.going)
+          )
+        );
+
+      allow update: if isNorthwestern()
+        && resource.data.hostEmail == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancelled'])
+        && request.resource.data.cancelled == true;
+
+      allow delete: if isNorthwestern() && (resource.data.hostEmail == me() || isAdmin());
+    }
+
+    // What other students see about you on plans, rides and the People page. Each person writes only their own.
     match /profiles/{email} {
       allow read: if isNorthwestern();
       allow write: if isNorthwestern()
         && email == me()
-        && request.resource.data.keys().hasOnly(['name', 'year', 'major', 'about', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'year', 'major', 'about', 'breakStatus', 'breakPlace', 'interests', 'listed', 'updatedAt'])
+        && request.resource.data.get('breakStatus', 'staying') in ['staying', 'home', 'traveling']
+        && shortText(request.resource.data.get('breakPlace', ''), 80)
+        && request.resource.data.get('interests', []) is list && request.resource.data.get('interests', []).size() <= 12
+        && request.resource.data.get('listed', false) is bool
         && shortText(request.resource.data.name, 100) && request.resource.data.name.size() > 0
         && request.resource.data.year in ['First-year', 'Sophomore', 'Junior', 'Senior', 'Grad student']
         && shortText(request.resource.data.major, 60) && request.resource.data.major.size() > 0

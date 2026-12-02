@@ -13,7 +13,7 @@ import {
   writeBatch,
   type DocumentData,
 } from 'firebase/firestore';
-import type { Profile, Trip } from '../types';
+import type { Plan, Profile, Trip } from '../types';
 import { track } from './analytics';
 import { db } from './firebase';
 
@@ -58,6 +58,37 @@ export const leaveTrip = async (tripId: string, email: string) => {
 export const cancelTrip = async (tripId: string) => {
   await updateDoc(doc(db, 'trips', tripId), { cancelled: true });
   track({ name: 'cancel_trip' });
+};
+
+// ---- Plans ----
+
+export const subscribeToPlans = (today: string, onData: Listener<Plan[]>, onError: OnError) =>
+  onSnapshot(
+    query(collection(db, 'plans'), where('date', '>=', today), orderBy('date')),
+    (snap) => onData(snap.docs.map((d) => withId<Plan>(d.id, d.data()))),
+    onError,
+  );
+
+export type NewPlan = Omit<Plan, 'id' | 'going' | 'cancelled'>;
+
+export const postPlan = async (plan: NewPlan) => {
+  await setDoc(doc(collection(db, 'plans')), { ...plan, going: [], cancelled: false, createdAt: serverTimestamp() });
+  track({ name: 'post_plan', params: { kind: plan.kind } });
+};
+
+export const joinPlan = async (planId: string, email: string) => {
+  await updateDoc(doc(db, 'plans', planId), { going: arrayUnion(email) });
+  track({ name: 'join_plan' });
+};
+
+export const leavePlan = async (planId: string, email: string) => {
+  await updateDoc(doc(db, 'plans', planId), { going: arrayRemove(email) });
+  track({ name: 'leave_plan' });
+};
+
+export const cancelPlan = async (planId: string) => {
+  await updateDoc(doc(db, 'plans', planId), { cancelled: true });
+  track({ name: 'cancel_plan' });
 };
 
 // ---- Profiles ----

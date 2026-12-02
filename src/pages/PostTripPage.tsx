@@ -45,7 +45,7 @@ export const PostTripPage = () => {
         },
         form.roundTrip ? { date: form.backDate, time: form.backTime } : undefined,
       );
-      navigate('/', { state: { posted: `${form.from.trim()} → ${form.to.trim()}${form.roundTrip ? ' and back' : ''}` } });
+      navigate('/rides', { state: { posted: `${form.from.trim()} → ${form.to.trim()}${form.roundTrip ? ' and back' : ''}` } });
     } catch (err) {
       console.error(err);
       setError('Couldn’t post the ride. Check the fields and try again.');
@@ -138,7 +138,7 @@ export const PostTripPage = () => {
             </p>
           )}
           <div className="flex justify-end gap-2 sm:col-span-2">
-            <Button onClick={() => navigate('/')}>Cancel</Button>
+            <Button onClick={() => navigate('/rides')}>Cancel</Button>
             <Button type="submit" variant="primary" disabled={saving}>
               {form.roundTrip ? 'Post both rides' : 'Post ride'}
             </Button>

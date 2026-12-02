@@ -32,13 +32,56 @@ export interface Trip {
 export const YEARS = ['First-year', 'Sophomore', 'Junior', 'Senior', 'Grad student'] as const;
 export type Year = (typeof YEARS)[number];
 
-/** What other students see about you on a ride. One per person, keyed by email. */
+export const BREAK_STATUSES = {
+  staying: 'Staying on campus',
+  home: 'Going home',
+  traveling: 'Traveling',
+} as const;
+export type BreakStatus = keyof typeof BREAK_STATUSES;
+
+export const INTERESTS = ['Movies', 'Food', 'Sports', 'Outdoors', 'Games', 'Music', 'Museums', 'Exploring Chicago', 'Road trips'] as const;
+
+/** What other students see about you. One per person, keyed by email. */
 export interface Profile {
   email: string;
   name: string;
   year: Year;
   major: string;
   about: string;
+  /** Where you'll be over break. Missing on profiles saved before it existed. */
+  breakStatus?: BreakStatus;
+  /** The city, when going home or traveling. */
+  breakPlace?: string;
+  interests?: string[];
+  /** Whether you appear on the People page. Missing means no. */
+  listed?: boolean;
+}
+
+export const PLAN_KINDS = {
+  campus: 'On campus',
+  chicago: 'In Chicago',
+  trip: 'Trip away',
+} as const;
+export type PlanKind = keyof typeof PLAN_KINDS;
+
+/** Something a student is doing over break that others can join. */
+export interface Plan {
+  id: string;
+  title: string;
+  kind: PlanKind;
+  place: string;
+  date: string;
+  time: string;
+  /** How many people can join besides the host; 0 means no limit. */
+  spots: number;
+  /** Rough cost for each person, in whole dollars; 0 is free. */
+  cost: number;
+  note: string;
+  hostEmail: string;
+  hostName: string;
+  /** Emails of people who joined. */
+  going: string[];
+  cancelled?: boolean;
 }
 
 export type FeedbackKind = 'bug' | 'feature' | 'observation';

@@ -25,6 +25,11 @@ export type AppEvent =
   | { name: 'cancel_trip' }
   | { name: 'save_profile' }
   | { name: 'share_trip' }
+  | { name: 'post_plan'; params: { kind: string } }
+  | { name: 'join_plan' }
+  | { name: 'leave_plan' }
+  | { name: 'cancel_plan' }
+  | { name: 'say_hi' }
   | { name: 'send_feedback'; params: { kind: FeedbackKind } };
 
 export const track = (event: AppEvent): void => {

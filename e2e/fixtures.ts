@@ -14,5 +14,10 @@ export async function signIn(page: Page, who: Person) {
     const { signInToEmulator } = await import(path);
     await signInToEmulator(email, name);
   }, { path: '/e2e/emulator-auth.ts', email, name });
+  await expect(page.getByRole('heading', { name: 'Break plans' })).toBeVisible();
+}
+
+export async function openRides(page: Page) {
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Rides' }).click();
   await expect(page.getByRole('heading', { name: 'Rides', exact: true })).toBeVisible();
 }

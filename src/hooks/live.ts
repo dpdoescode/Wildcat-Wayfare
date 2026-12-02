@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { subscribeToProfiles, subscribeToTrips } from '../services/data';
-import type { Profile, Trip } from '../types';
+import { subscribeToPlans, subscribeToProfiles, subscribeToTrips } from '../services/data';
+import type { Plan, Profile, Trip } from '../types';
 import { localDay } from '../utilities/format';
 
 export type Loadable<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error'; error: Error };
@@ -29,6 +29,11 @@ const useLive = <T,>(key: string, subscribe: Subscribe<T>): Loadable<T> => {
 export const useTrips = (): Loadable<Trip[]> => {
   const today = localDay();
   return useLive(`trips:${today}`, (onData, onError) => subscribeToTrips(today, onData, onError));
+};
+
+export const usePlans = (): Loadable<Plan[]> => {
+  const today = localDay();
+  return useLive(`plans:${today}`, (onData, onError) => subscribeToPlans(today, onData, onError));
 };
 
 export const useProfilesListener = (): Loadable<Map<string, Profile>> => useLive('profiles', subscribeToProfiles);

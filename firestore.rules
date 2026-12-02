@@ -37,7 +37,9 @@ service cloud.firestore {
       allow read: if isNorthwestern();
 
       allow create: if isNorthwestern()
-        && request.resource.data.keys().hasOnly(['from', 'to', 'date', 'time', 'seats', 'riders', 'totalCost', 'driverEmail', 'driverName', 'note', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['from', 'to', 'date', 'time', 'seats', 'riders', 'totalCost', 'driverEmail', 'driverName', 'car', 'note', 'cancelled', 'createdAt'])
+        && request.resource.data.cancelled == false
+        && shortText(request.resource.data.get('car', ''), 60)
         && request.resource.data.driverEmail == me()
         && request.resource.data.riders == []
         && request.resource.data.seats is int && request.resource.data.seats >= 1 && request.resource.data.seats <= 7
@@ -50,12 +52,13 @@ service cloud.firestore {
         && shortText(request.resource.data.note, 500)
         && request.resource.data.createdAt == request.time;
 
-      // Anyone but the driver can take one open seat for themselves, or give up their own seat.
+      // Anyone but the driver can take one open seat on a live trip, or give up their own seat (even on a cancelled one).
       allow update: if isNorthwestern()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['riders'])
         && (
           (
-            !(me() in resource.data.riders)
+            resource.data.get('cancelled', false) == false
+            && !(me() in resource.data.riders)
             && me() != resource.data.driverEmail
             && request.resource.data.riders.size() == resource.data.riders.size() + 1
             && request.resource.data.riders.size() <= resource.data.seats
@@ -69,25 +72,26 @@ service cloud.firestore {
           )
         );
 
+      // The driver cancels by marking the trip, so riders see it was called off. Nothing else changes.
+      allow update: if isNorthwestern()
+        && resource.data.driverEmail == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancelled'])
+        && request.resource.data.cancelled == true;
+
       allow delete: if isNorthwestern() && resource.data.driverEmail == me();
     }
 
-    match /events/{eventId} {
+    // What other students see about you on a ride. Each person writes only their own.
+    match /profiles/{email} {
       allow read: if isNorthwestern();
-      allow create: if isNorthwestern()
-        && request.resource.data.keys().hasOnly(['title', 'date', 'place', 'cost', 'note', 'byEmail', 'createdAt'])
-        && request.resource.data.byEmail == me()
-        && shortText(request.resource.data.title, 100) && request.resource.data.title.size() > 0
-        && shortText(request.resource.data.place, 100)
-        && shortText(request.resource.data.note, 500)
-        && isDay(request.resource.data.date)
-        && request.resource.data.cost is int && request.resource.data.cost >= 0 && request.resource.data.cost <= 1000
-        && request.resource.data.createdAt == request.time;
-      allow delete: if isNorthwestern() && (resource.data.byEmail == me() || isAdmin());
-    }
-
-    match /budgets/{uid} {
-      allow read, write: if isNorthwestern() && request.auth.uid == uid;
+      allow write: if isNorthwestern()
+        && email == me()
+        && request.resource.data.keys().hasOnly(['name', 'year', 'major', 'about', 'updatedAt'])
+        && shortText(request.resource.data.name, 100) && request.resource.data.name.size() > 0
+        && request.resource.data.year in ['First-year', 'Sophomore', 'Junior', 'Senior', 'Grad student']
+        && shortText(request.resource.data.major, 60) && request.resource.data.major.size() > 0
+        && shortText(request.resource.data.about, 200)
+        && request.resource.data.updatedAt == request.time;
     }
 
     // Feedback from the in-app button. The team reads it in the Firebase console.

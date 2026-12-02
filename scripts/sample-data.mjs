@@ -8,6 +8,17 @@ export const people = {
   jordan: { email: 'jordan@u.northwestern.edu', name: 'Jordan Ruiz' },
   sam: { email: 'sam@u.northwestern.edu', name: 'Sam Patel' },
   team: { email: 'team@u.northwestern.edu', name: 'Team Member' },
+  alex: { email: 'alex@u.northwestern.edu', name: 'Alex Kim' },
+  priya: { email: 'priya@u.northwestern.edu', name: 'Priya Shah' },
+};
+
+const profiles = {
+  mei: { year: 'Sophomore', major: 'Computer Science', about: '' },
+  jordan: { year: 'Junior', major: 'Economics', about: 'Drive home to Madison every break. Happy to stop for coffee.' },
+  sam: { year: 'First-year', major: 'Journalism', about: '' },
+  team: { year: 'Senior', major: 'Computer Science', about: '' },
+  alex: { year: 'Senior', major: 'Mechanical Engineering', about: 'Detroit native. Quiet drives, good playlists.' },
+  priya: { year: 'Junior', major: 'Biology', about: '' },
 };
 
 /** A local calendar day `n` days from today, "YYYY-MM-DD". */
@@ -43,24 +54,26 @@ export async function resetDatabase() {
 export async function seedSampleData() {
   await resetDatabase();
   const now = new Date();
+  const trip = (driver, t) => ({
+    from: 'Evanston', time: '', riders: [], car: '', note: '', cancelled: false, createdAt: now,
+    driverEmail: people[driver].email, driverName: people[driver].name, ...t,
+  });
   await Promise.all([
     writeDoc(`roles/${people.team.email}`, { role: 'admin' }),
-    writeDoc('trips/dallas', {
-      from: 'Evanston', to: 'Dallas, TX', date: daysFromNow(16), time: '08:00', seats: 2, riders: [],
-      totalCost: 180, driverEmail: people.jordan.email, driverName: people.jordan.name,
-      note: 'Leaving from the Norris loop. Room for one suitcase each.', createdAt: now,
-    }),
-    writeDoc('trips/minneapolis', {
-      from: 'Evanston', to: 'Minneapolis, MN', date: daysFromNow(17), time: '10:30', seats: 3, riders: [people.sam.email],
-      totalCost: 120, driverEmail: 'alex@u.northwestern.edu',
-      driverName: 'Alex Kim', note: '', createdAt: now,
-    }),
-    writeDoc('events/movie', {
-      title: 'Movie night', date: daysFromNow(18), place: 'Norris University Center', cost: 0,
-      note: 'Free popcorn.', byEmail: people.sam.email, createdAt: now,
-    }),
-    writeDoc('events/skating', {
-      title: 'Ice skating', date: daysFromNow(19), place: 'Robert Crown Center', cost: 8, note: '', byEmail: people.sam.email, createdAt: now,
-    }),
+    ...Object.entries(profiles).map(([who, p]) => writeDoc(`profiles/${people[who].email}`, { name: people[who].name, ...p, updatedAt: now })),
+    writeDoc('trips/madison', trip('jordan', {
+      to: 'Madison, WI', date: daysFromNow(16), time: '14:00', seats: 2, totalCost: 45, car: 'Gray Honda Civic',
+      note: 'Leaving from the Norris loop. Room for one suitcase each.',
+    })),
+    writeDoc('trips/madison-back', trip('jordan', {
+      from: 'Madison, WI', to: 'Evanston', date: daysFromNow(26), time: '11:00', seats: 2, totalCost: 45, car: 'Gray Honda Civic',
+    })),
+    writeDoc('trips/detroit', trip('alex', {
+      to: 'Detroit, MI', date: daysFromNow(17), time: '09:30', seats: 3, totalCost: 100, riders: [people.sam.email],
+      car: 'Blue Subaru Outback', note: 'One stop for lunch around Kalamazoo.',
+    })),
+    writeDoc('trips/minneapolis', trip('priya', {
+      to: 'Minneapolis, MN', date: daysFromNow(17), time: '08:00', seats: 3, totalCost: 120,
+    })),
   ]);
 }

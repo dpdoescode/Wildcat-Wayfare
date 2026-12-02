@@ -2,6 +2,20 @@
 
 Every change to Wildcat Wayfare that users could notice. Use a `## YYYY-MM-DD — Title` heading, then one `- ` bullet per change. Mention the feedback that prompted a change when there was some.
 
+## 2026-12-02 — Rides only, with more to trust
+
+Changes from the first round of user feedback.
+
+- The app is now only about sharing rides. Compare, Budget and Stay are gone (feedback: "unsure if it's a transportation or planning app").
+- New students fill in a short profile (name, year, major, a line about themselves) before seeing rides.
+- Ride cards show the driver's profile, a "Verified NU student" badge, the car, and who's already riding (most feedback asked about safety and trust).
+- Riders and drivers on the same ride get an "email the car" link, and riders can share trip details with a friend.
+- Drivers can post the drive back at the same time ("How does the person come back home?"). Search now matches where a ride starts or ends.
+- Prices are labelled as fixed: a rider's price never goes up if seats stay empty. Drivers see how much a full car pays them back.
+- A cancelled trip stays visible to its riders, marked cancelled, instead of disappearing.
+- A "Your rides" section shows what's coming up: leaving tomorrow, seats filled, or cancelled by the driver.
+- Sample rides go to Madison, Detroit and Minneapolis instead of Dallas.
+
 ## 2026-12-02 — First version
 
 - Sign in with a Northwestern Google account

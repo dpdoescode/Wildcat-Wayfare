@@ -1,13 +1,12 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router';
 import { Layout } from './components/Layout';
-import { buttonClass } from './components/ui';
-import { useAuth } from './hooks/auth';
-import { BudgetPage } from './pages/BudgetPage';
-import { ComparePage } from './pages/ComparePage';
+import { buttonClass, ErrorNote } from './components/ui';
+import { useAuth, useUser } from './hooks/auth';
+import { ProfilesContext, useProfilesListener } from './hooks/live';
 import { PostTripPage } from './pages/PostTripPage';
+import { ProfilePage, ProfileSetupPage } from './pages/ProfilePage';
 import { RidesPage } from './pages/RidesPage';
 import { SetupPage, SignInPage } from './pages/SignInPage';
-import { StayPage } from './pages/StayPage';
 import { isConfigured } from './services/firebase';
 
 const NotFound = () => (
@@ -19,26 +18,45 @@ const NotFound = () => (
   </div>
 );
 
+/** Signed in: load everyone's profiles, and ask for yours before showing any rides. */
+const SignedInApp = () => {
+  const user = useUser();
+  const profiles = useProfilesListener();
+  if (profiles.status === 'loading') return <div aria-busy="true" className="min-h-screen" />;
+  if (profiles.status === 'error') {
+    return (
+      <main className="mx-auto max-w-xl px-4 py-12">
+        <ErrorNote />
+      </main>
+    );
+  }
+
+  return (
+    <ProfilesContext value={profiles.data}>
+      {!profiles.data.has(user.email) ? (
+        <ProfileSetupPage />
+      ) : (
+        <BrowserRouter>
+          <Layout>
+            <Routes>
+              <Route path="/" element={<RidesPage />} />
+              <Route path="/post" element={<PostTripPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Layout>
+        </BrowserRouter>
+      )}
+    </ProfilesContext>
+  );
+};
+
 const App = () => {
   const { state } = useAuth();
   if (!isConfigured) return <SetupPage />;
   if (state.status === 'loading') return <div aria-busy="true" className="min-h-screen" />;
   if (state.status === 'signedOut') return <SignInPage error={state.error} />;
-
-  return (
-    <BrowserRouter>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<RidesPage />} />
-          <Route path="/post" element={<PostTripPage />} />
-          <Route path="/compare" element={<ComparePage />} />
-          <Route path="/budget" element={<BudgetPage />} />
-          <Route path="/stay" element={<StayPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Layout>
-    </BrowserRouter>
-  );
+  return <SignedInApp />;
 };
 
 export default App;

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import { subscribeToBudget, subscribeToEvents, subscribeToTrips } from '../services/data';
-import type { BreakEvent, Budget, Trip } from '../types';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { subscribeToProfiles, subscribeToTrips } from '../services/data';
+import type { Profile, Trip } from '../types';
 import { localDay } from '../utilities/format';
 
 export type Loadable<T> = { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error'; error: Error };
@@ -31,10 +31,9 @@ export const useTrips = (): Loadable<Trip[]> => {
   return useLive(`trips:${today}`, (onData, onError) => subscribeToTrips(today, onData, onError));
 };
 
-export const useEvents = (): Loadable<BreakEvent[]> => {
-  const today = localDay();
-  return useLive(`events:${today}`, (onData, onError) => subscribeToEvents(today, onData, onError));
-};
+export const useProfilesListener = (): Loadable<Map<string, Profile>> => useLive('profiles', subscribeToProfiles);
 
-export const useBudget = (uid: string): Loadable<Budget> =>
-  useLive(`budget:${uid}`, (onData, onError) => subscribeToBudget(uid, onData, onError));
+/** Every student's profile by email. Loaded once, at the top of the signed-in app. */
+export const ProfilesContext = createContext<Map<string, Profile>>(new Map());
+
+export const useProfiles = (): Map<string, Profile> => useContext(ProfilesContext);

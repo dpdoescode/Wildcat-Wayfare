@@ -22,36 +22,23 @@ export interface Trip {
   totalCost: number;
   driverEmail: string;
   driverName: string;
+  /** Make, model and colour, so riders can spot the car. Optional. */
+  car?: string;
   note: string;
+  /** Set by the driver instead of deleting, so riders see the trip was called off. Missing on older trips. */
+  cancelled?: boolean;
 }
 
-/** Something cheap to do for students who stay over break. */
-export interface BreakEvent {
-  id: string;
-  title: string;
-  date: string;
-  place: string;
-  cost: number;
-  note: string;
-  byEmail: string;
+export const YEARS = ['First-year', 'Sophomore', 'Junior', 'Senior', 'Grad student'] as const;
+export type Year = (typeof YEARS)[number];
+
+/** What other students see about you on a ride. One per person, keyed by email. */
+export interface Profile {
+  email: string;
+  name: string;
+  year: Year;
+  major: string;
+  about: string;
 }
-
-export type QuoteMode = 'flight' | 'train' | 'bus';
-
-export interface Expense {
-  id: string;
-  label: string;
-  amount: number;
-}
-
-export interface Budget {
-  limit: number;
-  destination: string;
-  /** Fares the student looked up themselves, total door to door. */
-  quotes: Partial<Record<QuoteMode, number>>;
-  expenses: Expense[];
-}
-
-export const emptyBudget: Budget = { limit: 0, destination: '', quotes: {}, expenses: [] };
 
 export type FeedbackKind = 'bug' | 'feature' | 'observation';

@@ -14,5 +14,5 @@ export async function signIn(page: Page, who: Person) {
     const { signInToEmulator } = await import(path);
     await signInToEmulator(email, name);
   }, { path: '/e2e/emulator-auth.ts', email, name });
-  await expect(page.getByRole('heading', { name: 'Rides' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Rides', exact: true })).toBeVisible();
 }

@@ -103,23 +103,6 @@ export const Notice = ({ children }: PropsWithChildren) => (
   </p>
 );
 
-/** A horizontal bar, 0–100%. */
-export const Meter = ({ percent, tone = 'accent', label }: { percent: number; tone?: 'accent' | 'good' | 'danger'; label: string }) => (
-  <div
-    role="meter"
-    aria-label={label}
-    aria-valuemin={0}
-    aria-valuemax={100}
-    aria-valuenow={Math.round(percent)}
-    className="h-2 w-full overflow-hidden rounded-full bg-hover"
-  >
-    <div
-      className={`h-full rounded-full ${tone === 'good' ? 'bg-good' : tone === 'danger' ? 'bg-danger' : 'bg-accent'}`}
-      style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
-    />
-  </div>
-);
-
 export const Dialog = ({
   open,
   title,

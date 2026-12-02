@@ -1,9 +1,7 @@
 import {
-  addDoc,
   arrayRemove,
   arrayUnion,
   collection,
-  deleteDoc,
   doc,
   onSnapshot,
   orderBy,
@@ -12,9 +10,10 @@ import {
   setDoc,
   updateDoc,
   where,
+  writeBatch,
   type DocumentData,
 } from 'firebase/firestore';
-import { emptyBudget, type BreakEvent, type Budget, type Trip } from '../types';
+import type { Profile, Trip } from '../types';
 import { track } from './analytics';
 import { db } from './firebase';
 
@@ -32,12 +31,17 @@ export const subscribeToTrips = (today: string, onData: Listener<Trip[]>, onErro
     onError,
   );
 
-export type NewTrip = Omit<Trip, 'id' | 'riders'>;
+export type NewTrip = Omit<Trip, 'id' | 'riders' | 'cancelled'>;
 
-export const postTrip = async (trip: NewTrip): Promise<string> => {
-  const ref = await addDoc(collection(db, 'trips'), { ...trip, riders: [], createdAt: serverTimestamp() });
-  track({ name: 'post_trip', params: { seats: trip.seats } });
-  return ref.id;
+/** Posts a trip, and its return drive too when one is given. Both are saved together or not at all. */
+export const postTrip = async (trip: NewTrip, back?: { date: string; time: string }): Promise<void> => {
+  const batch = writeBatch(db);
+  const save = (t: NewTrip) =>
+    batch.set(doc(collection(db, 'trips')), { ...t, riders: [], cancelled: false, createdAt: serverTimestamp() });
+  save(trip);
+  if (back) save({ ...trip, from: trip.to, to: trip.from, date: back.date, time: back.time });
+  await batch.commit();
+  track({ name: 'post_trip', params: { seats: trip.seats, round_trip: !!back } });
 };
 
 export const joinTrip = async (tripId: string, email: string) => {
@@ -49,31 +53,23 @@ export const leaveTrip = async (tripId: string, email: string) => {
   await updateDoc(doc(db, 'trips', tripId), { riders: arrayRemove(email) });
   track({ name: 'leave_ride' });
 };
-export const cancelTrip = (tripId: string) => deleteDoc(doc(db, 'trips', tripId));
 
-// ---- Staying on campus ----
-
-export const subscribeToEvents = (today: string, onData: Listener<BreakEvent[]>, onError: OnError) =>
-  onSnapshot(
-    query(collection(db, 'events'), where('date', '>=', today), orderBy('date')),
-    (snap) => onData(snap.docs.map((d) => withId<BreakEvent>(d.id, d.data()))),
-    onError,
-  );
-
-export const postEvent = async (event: Omit<BreakEvent, 'id'>) => {
-  await addDoc(collection(db, 'events'), { ...event, createdAt: serverTimestamp() });
-  track({ name: 'add_event' });
+/** Marks the trip cancelled rather than deleting it, so its riders find out. */
+export const cancelTrip = async (tripId: string) => {
+  await updateDoc(doc(db, 'trips', tripId), { cancelled: true });
+  track({ name: 'cancel_trip' });
 };
 
-export const deleteEvent = (id: string) => deleteDoc(doc(db, 'events', id));
+// ---- Profiles ----
 
-// ---- Budget (one per student, private) ----
-
-export const subscribeToBudget = (uid: string, onData: Listener<Budget>, onError: OnError) =>
+export const subscribeToProfiles = (onData: Listener<Map<string, Profile>>, onError: OnError) =>
   onSnapshot(
-    doc(db, 'budgets', uid),
-    (snap) => onData({ ...emptyBudget, ...(snap.data() as Partial<Budget> | undefined) }),
+    collection(db, 'profiles'),
+    (snap) => onData(new Map(snap.docs.map((d) => [d.id, { ...(d.data() as Omit<Profile, 'email'>), email: d.id }]))),
     onError,
   );
 
-export const saveBudget = (uid: string, budget: Budget) => setDoc(doc(db, 'budgets', uid), budget);
+export const saveProfile = async ({ email, ...profile }: Profile) => {
+  await setDoc(doc(db, 'profiles', email), { ...profile, updatedAt: serverTimestamp() });
+  track({ name: 'save_profile' });
+};

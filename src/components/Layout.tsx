@@ -82,9 +82,7 @@ export const Layout = ({ children }: PropsWithChildren) => {
   const { signOut } = useAuth();
   const tabs = [
     { to: '/', label: 'Rides' },
-    { to: '/compare', label: 'Compare' },
-    { to: '/budget', label: 'Budget' },
-    { to: '/stay', label: 'Stay' },
+    { to: '/profile', label: 'Profile' },
   ];
 
   return (

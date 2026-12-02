@@ -19,11 +19,12 @@ export type AppEvent =
   | { name: 'sign_in_page_view'; params: { source: string } }
   | { name: 'login'; params: { method: 'google' } }
   | { name: 'sign_up'; params: { method: 'google'; source: string } }
-  | { name: 'post_trip'; params: { seats: number } }
+  | { name: 'post_trip'; params: { seats: number; round_trip: boolean } }
   | { name: 'join_ride' }
   | { name: 'leave_ride' }
-  | { name: 'compare_routes' }
-  | { name: 'add_event' }
+  | { name: 'cancel_trip' }
+  | { name: 'save_profile' }
+  | { name: 'share_trip' }
   | { name: 'send_feedback'; params: { kind: FeedbackKind } };
 
 export const track = (event: AppEvent): void => {

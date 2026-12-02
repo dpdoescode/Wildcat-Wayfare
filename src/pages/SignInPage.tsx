@@ -5,9 +5,9 @@ import { useAuth } from '../hooks/auth';
 import { trackSignInPage } from '../services/analytics';
 
 const steps = [
-  ['Find a ride home', 'Drivers post trips with open seats and the gas cost split per rider.'],
-  ['Compare every way there', 'See shared rides next to the flight, train or bus fares you looked up.'],
-  ['Stay on budget', 'Track what the trip costs, or find cheap things to do if you stay on campus.'],
+  ['Only Northwestern students', 'Everyone signs in with a Northwestern Google account and shows their year and major.'],
+  ['Find a ride home, or offer one', 'Drivers going home anyway post their empty seats. Riders join in one tap.'],
+  ['A fair, fixed price', 'Gas is split across the car. Your price is set when you join and never goes up.'],
 ];
 
 export const SignInPage = ({ error }: { error: string | null }) => {
@@ -18,10 +18,10 @@ export const SignInPage = ({ error }: { error: string | null }) => {
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-8 px-6 py-12">
       <Wordmark />
       <div className="flex flex-col gap-3">
-        <h1 className="text-3xl font-semibold tracking-tight">Get home for break without overpaying.</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Share the drive home for break.</h1>
         <p className="text-ink-2">
-          Share drives with other Northwestern students, compare what each way home really costs, and keep the trip on
-          budget.
+          Carpools with other Northwestern students for Thanksgiving, winter and spring break. Split the gas with people
+          you can trust.
         </p>
       </div>
       <ol className="flex flex-col gap-3">

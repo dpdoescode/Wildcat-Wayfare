@@ -3,6 +3,7 @@ import { Layout } from './components/Layout';
 import { buttonClass, ErrorNote } from './components/ui';
 import { useAuth, useUser } from './hooks/auth';
 import { ProfilesContext, useProfilesListener } from './hooks/live';
+import { EditPlanPage } from './pages/EditPlanPage';
 import { NewPlanPage } from './pages/NewPlanPage';
 import { PeoplePage } from './pages/PeoplePage';
 import { PlansPage } from './pages/PlansPage';
@@ -44,6 +45,7 @@ const SignedInApp = () => {
             <Routes>
               <Route path="/" element={<PlansPage />} />
               <Route path="/plans/new" element={<NewPlanPage />} />
+              <Route path="/plans/:id/edit" element={<EditPlanPage />} />
               <Route path="/people" element={<PeoplePage />} />
               <Route path="/rides" element={<RidesPage />} />
               <Route path="/rides/new" element={<PostTripPage />} />

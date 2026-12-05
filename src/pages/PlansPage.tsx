@@ -3,10 +3,10 @@ import { Link, useLocation } from 'react-router';
 import { PlanCard } from '../components/PlanCard';
 import { buttonClass, Empty, ErrorNote, Loading, Notice, PageTitle } from '../components/ui';
 import { useUser } from '../hooks/auth';
-import { usePlans, useProfiles } from '../hooks/live';
+import { usePlans, useProfiles, useTrips } from '../hooks/live';
 import { PLAN_KINDS, type PlanKind } from '../types';
 import { localDay } from '../utilities/format';
-import { breakLine, planUpdate, roleInPlan, samePlace } from '../utilities/plans';
+import { breakLine, planUpdate, ridesToPlan, roleInPlan, samePlace } from '../utilities/plans';
 
 const TONES = { danger: 'text-danger', accent: 'text-accent', plain: 'text-ink-2' } as const;
 const FILTERS: { value: PlanKind | 'all'; label: string }[] = [
@@ -18,8 +18,9 @@ export const PlansPage = () => {
   const user = useUser();
   const profiles = useProfiles();
   const plans = usePlans();
+  const trips = useTrips();
   const [kind, setKind] = useState<PlanKind | 'all'>('all');
-  const posted = (useLocation().state as { posted?: string } | null)?.posted;
+  const { posted, edited } = (useLocation().state as { posted?: string; edited?: string } | null) ?? {};
   const today = localDay();
   const me = profiles.get(user.email);
 
@@ -27,6 +28,9 @@ export const PlansPage = () => {
   const mine = all.filter((p) => roleInPlan(p, user.email) !== null);
   const others = all.filter((p) => !p.cancelled && roleInPlan(p, user.email) === null);
   const shown = others.filter((p) => kind === 'all' || p.kind === kind);
+  // Rides only matter for trips away. Until they load (or if they fail), trip plans just don't show rides.
+  const rides = trips.status === 'ready' ? trips.data : null;
+  const ridesFor = (p: (typeof all)[number]) => (p.kind === 'trip' && rides ? ridesToPlan(p, rides) : undefined);
   const nearby = [...profiles.values()].filter((p) => p.email !== user.email && p.listed && samePlace(me, p)).length;
 
   return (
@@ -37,6 +41,7 @@ export const PlansPage = () => {
         </Link>
       </PageTitle>
       {posted && <Notice>“{posted}” is posted. People can join it now.</Notice>}
+      {edited && <Notice>Saved your changes to “{edited}”.</Notice>}
 
       <Link
         to="/people"
@@ -67,7 +72,7 @@ export const PlansPage = () => {
                 <p role={update.tone === 'danger' ? 'alert' : undefined} className={`text-sm font-medium ${TONES[update.tone]}`}>
                   {update.text}
                 </p>
-                <PlanCard plan={p} />
+                <PlanCard plan={p} rides={ridesFor(p)} />
               </div>
             );
           })}
@@ -97,7 +102,7 @@ export const PlansPage = () => {
           {shown.length ? (
             <div className="flex flex-col gap-3">
               {shown.map((p) => (
-                <PlanCard key={p.id} plan={p} />
+                <PlanCard key={p.id} plan={p} rides={ridesFor(p)} />
               ))}
             </div>
           ) : (

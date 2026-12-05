@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { TripCard } from '../components/TripCard';
 import { buttonClass, Empty, ErrorNote, Field, Loading, Notice, PageTitle } from '../components/ui';
 import { useUser } from '../hooks/auth';
@@ -12,7 +12,9 @@ const TONES = { danger: 'text-danger', accent: 'text-accent', plain: 'text-ink-2
 export const RidesPage = () => {
   const user = useUser();
   const trips = useTrips();
-  const [search, setSearch] = useState('');
+  // A trip plan links here as /rides?to=Madison to show rides to its town.
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(() => params.get('to') ?? '');
   const [openOnly, setOpenOnly] = useState(false);
   const posted = (useLocation().state as { posted?: string } | null)?.posted;
   const today = localDay();

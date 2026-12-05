@@ -1,14 +1,59 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { useUser } from '../hooks/auth';
 import { useProfiles } from '../hooks/live';
 import { cancelPlan, joinPlan, leavePlan } from '../services/data';
-import { PLAN_KINDS, type Plan } from '../types';
+import { track } from '../services/analytics';
+import { PLAN_KINDS, type Plan, type Trip } from '../types';
 import { dollars, netId, showDay, showTime } from '../utilities/format';
-import { breakLine, roleInPlan, sharedInterests, spotsLeft } from '../utilities/plans';
-import { Button, Pill } from './ui';
+import { breakLine, planTown, RIDE_WINDOW_DAYS, roleInPlan, sharedInterests, spotsLeft } from '../utilities/plans';
+import { roleIn } from '../utilities/trips';
+import { Button, buttonClass, Pill } from './ui';
 import { VerifiedBadge } from './VerifiedBadge';
 
-export const PlanCard = ({ plan }: { plan: Plan }) => {
+/** For a trip away: the rides headed there around the plan's day, or a nudge to offer one. */
+const GettingThere = ({ plan, rides }: { plan: Plan; rides: Trip[] }) => {
+  const user = useUser();
+  const town = planTown(plan);
+  if (!town) return null;
+  const mine = rides.find((t) => roleIn(t, user.email) !== null);
+  const link = 'font-medium text-accent underline';
+  return (
+    <p className="text-sm">
+      <span className="font-medium">Getting there: </span>
+      {mine ? (
+        <>
+          {roleIn(mine, user.email) === 'driver' ? 'You’re driving' : 'You have a ride'} to {mine.to} on {showDay(mine.date)}.{' '}
+        </>
+      ) : rides.length ? (
+        <>
+          {rides.length} ride{rides.length === 1 ? '' : 's'} to {town} around then.{' '}
+          <Link
+            className={link}
+            to={`/rides?to=${encodeURIComponent(town)}`}
+            onClick={() => track({ name: 'plan_to_rides', params: { found: true } })}
+          >
+            See rides
+          </Link>
+        </>
+      ) : (
+        <>
+          No rides to {town} in the {RIDE_WINDOW_DAYS} days before yet. Driving?{' '}
+          <Link
+            className={link}
+            to={`/rides/new?to=${encodeURIComponent(plan.place)}&date=${plan.date}`}
+            onClick={() => track({ name: 'plan_to_rides', params: { found: false } })}
+          >
+            Offer a ride
+          </Link>
+        </>
+      )}
+    </p>
+  );
+};
+
+/** `rides` are the rides to this plan's town; pass them for trips away once rides have loaded. */
+export const PlanCard = ({ plan, rides }: { plan: Plan; rides?: Trip[] }) => {
   const user = useUser();
   const profiles = useProfiles();
   const [busy, setBusy] = useState(false);
@@ -66,6 +111,7 @@ export const PlanCard = ({ plan }: { plan: Plan }) => {
       </div>
 
       {plan.note && <p className="text-sm">{plan.note}</p>}
+      {rides && !plan.cancelled && <GettingThere plan={plan} rides={rides} />}
 
       <div className="text-sm">
         {plan.going.length ? (
@@ -92,6 +138,7 @@ export const PlanCard = ({ plan }: { plan: Plan }) => {
           <Pill tone={left ? 'good' : 'plain'}>{left === Infinity ? 'Open to all' : left ? `${left} spot${left === 1 ? '' : 's'} left` : 'Full'}</Pill>
         )}
         {role === 'host' && <Pill tone="accent">Your plan</Pill>}
+        {!!plan.editedAt && !plan.cancelled && <Pill>Edited</Pill>}
         {role === 'going' && !plan.cancelled && <Pill tone="accent">You’re going</Pill>}
         <span className="ml-auto flex flex-wrap gap-2">
           {role === null && !plan.cancelled && (
@@ -103,6 +150,11 @@ export const PlanCard = ({ plan }: { plan: Plan }) => {
             <Button small disabled={busy} onClick={() => run(() => leavePlan(plan.id, user.email))}>
               {plan.cancelled ? 'Remove' : 'Can’t make it'}
             </Button>
+          )}
+          {role === 'host' && !plan.cancelled && (
+            <Link to={`/plans/${plan.id}/edit`} className={buttonClass('secondary', true)} aria-label={`Edit ${plan.title}`}>
+              Edit
+            </Link>
           )}
           {role === 'host' && !plan.cancelled && (
             <Button

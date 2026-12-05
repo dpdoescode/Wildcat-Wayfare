@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { seedSampleData, signIn } from './fixtures';
+import { daysFromNow, seedSampleData, signIn } from './fixtures';
 
 test.beforeEach(async () => {
   await seedSampleData();
@@ -54,4 +54,55 @@ test('a host starts a plan, cancels another, and the people going are told', asy
   const lena = await browser.newPage();
   await signIn(lena, 'lena');
   await expect(lena.getByRole('alert')).toHaveText('The host cancelled this plan.');
+});
+
+test('a host edits a plan, and the people going see the change', async ({ page, browser }) => {
+  await signIn(page, 'sam');
+  await page.getByRole('link', { name: 'Edit Movie night' }).click();
+  await expect(page.getByRole('heading', { name: 'Edit plan' })).toBeVisible();
+  await expect(page.getByText('1 person is going.')).toBeVisible();
+  await expect(page.getByLabel('What')).toHaveValue('Movie night');
+  await page.getByLabel('What').fill('Movie night: Dune');
+  await page.getByLabel('Time').fill('20:00');
+  await page.getByLabel('How many can join').selectOption('4');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Saved your changes to “Movie night: Dune”.')).toBeVisible();
+  await expect(page.getByRole('article', { name: 'Movie night: Dune' })).toContainText('3 spots left');
+
+  const lena = await browser.newPage();
+  await signIn(lena, 'lena');
+  const movie = lena.getByRole('region', { name: 'Your plans' }).getByRole('article', { name: 'Movie night: Dune' });
+  await expect(movie).toContainText('Edited');
+  await expect(movie).toContainText('8:00 PM');
+  await expect(movie.getByRole('link', { name: /^Edit/ })).toHaveCount(0);
+
+  await lena.goto('/plans/movie/edit');
+  await expect(lena.getByText('You can only edit upcoming plans you host.')).toBeVisible();
+});
+
+test('a trip plan links to rides there, and to offering one when there are none', async ({ page, browser }) => {
+  await signIn(page, 'mei');
+  const hike = page.getByRole('article', { name: 'Day hike at Devil’s Lake' });
+  await expect(hike).toContainText('No rides to Baraboo in the 3 days before yet.');
+  await hike.getByRole('link', { name: 'Offer a ride' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Offer a ride' })).toBeVisible();
+  await expect(page.getByLabel('To', { exact: true })).toHaveValue('Baraboo, WI');
+  await expect(page.getByLabel('Date', { exact: true })).toHaveValue(daysFromNow(21));
+  await page.getByLabel('Total cost of the drive ($)').fill('40');
+  await page.getByRole('button', { name: 'Post ride' }).click();
+  await expect(page.getByText('Your ride is posted: Evanston → Baraboo, WI.')).toBeVisible();
+
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Plans' }).click();
+  await expect(hike).toContainText('You’re driving to Baraboo, WI');
+
+  const lena = await browser.newPage();
+  await signIn(lena, 'lena');
+  const hikeForLena = lena.getByRole('article', { name: 'Day hike at Devil’s Lake' });
+  await expect(hikeForLena).toContainText('1 ride to Baraboo around then.');
+  await hikeForLena.getByRole('link', { name: 'See rides' }).click();
+  await expect(lena.getByRole('heading', { name: 'Rides', exact: true })).toBeVisible();
+  await expect(lena.getByLabel('City')).toHaveValue('Baraboo');
+  await expect(lena.getByRole('article')).toHaveCount(1);
+  await expect(lena.getByRole('article', { name: 'Evanston to Baraboo, WI' })).toContainText('Driven by Mei Chen');
 });

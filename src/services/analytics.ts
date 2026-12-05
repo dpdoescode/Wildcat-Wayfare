@@ -29,6 +29,8 @@ export type AppEvent =
   | { name: 'join_plan' }
   | { name: 'leave_plan' }
   | { name: 'cancel_plan' }
+  | { name: 'edit_plan' }
+  | { name: 'plan_to_rides'; params: { found: boolean } }
   | { name: 'say_hi' }
   | { name: 'send_feedback'; params: { kind: FeedbackKind } };
 

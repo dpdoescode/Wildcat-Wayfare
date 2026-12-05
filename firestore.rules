@@ -125,6 +125,22 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancelled'])
         && request.resource.data.cancelled == true;
 
+      // The host edits the details of a live plan. Who's going stays as is, and spots can't drop below them.
+      allow update: if isNorthwestern()
+        && resource.data.hostEmail == me()
+        && resource.data.cancelled == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'kind', 'place', 'date', 'time', 'spots', 'cost', 'note', 'editedAt'])
+        && request.resource.data.editedAt == request.time
+        && request.resource.data.kind in ['campus', 'chicago', 'trip']
+        && request.resource.data.spots is int && request.resource.data.spots >= 0 && request.resource.data.spots <= 50
+        && (request.resource.data.spots == 0 || request.resource.data.spots >= resource.data.going.size())
+        && request.resource.data.cost is int && request.resource.data.cost >= 0 && request.resource.data.cost <= 2000
+        && shortText(request.resource.data.title, 100) && request.resource.data.title.size() > 0
+        && shortText(request.resource.data.place, 100)
+        && isDay(request.resource.data.date)
+        && shortText(request.resource.data.time, 5)
+        && shortText(request.resource.data.note, 500);
+
       allow delete: if isNorthwestern() && (resource.data.hostEmail == me() || isAdmin());
     }
 

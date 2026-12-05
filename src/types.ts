@@ -82,6 +82,8 @@ export interface Plan {
   /** Emails of people who joined. */
   going: string[];
   cancelled?: boolean;
+  /** Set when the host changes the plan after posting it. Missing if it was never edited. */
+  editedAt?: unknown;
 }
 
 export type FeedbackKind = 'bug' | 'feature' | 'observation';

@@ -1,4 +1,4 @@
-import type { Plan, Profile } from '../types';
+import type { Plan, Profile, Trip } from '../types';
 import { daysUntil } from './trips';
 
 export const spotsLeft = (plan: Pick<Plan, 'spots' | 'going'>): number =>
@@ -49,3 +49,33 @@ export const breakLine = (p: Profile | undefined): string => {
   if (p.breakStatus === 'home') return place ? `Going home to ${place}` : 'Going home';
   return place ? `Traveling to ${place}` : 'Traveling';
 };
+
+/** The town a plan happens in: "Baraboo" for "Baraboo, WI". */
+export const planTown = (plan: Pick<Plan, 'place'>): string => plan.place.split(',')[0].trim();
+
+/** How many days before a trip plan a ride there still counts as getting you to it. */
+export const RIDE_WINDOW_DAYS = 3;
+
+/** Live rides headed to a trip plan's town, leaving on the day or up to a few days before. */
+export const ridesToPlan = (plan: Pick<Plan, 'place' | 'date'>, trips: Trip[]): Trip[] => {
+  const town = normalize(planTown(plan));
+  if (!town) return [];
+  return trips.filter((t) => {
+    const daysBefore = daysUntil(plan.date, t.date);
+    return !t.cancelled && normalize(t.to).includes(town) && daysBefore >= 0 && daysBefore <= RIDE_WINDOW_DAYS;
+  });
+};
+
+const SPOT_CHOICES = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20];
+
+/**
+ * "No limit", then the spot counts for the "How many can join" menu.
+ * When editing, counts below how many already joined are left out, and the plan's current count is kept.
+ */
+export const spotOptions = (going = 0, current = 0) => [
+  { value: '0', label: 'No limit' },
+  ...[...new Set([...SPOT_CHOICES, going, current])]
+    .filter((n) => n > 0 && n >= going)
+    .sort((a, b) => a - b)
+    .map((n) => ({ value: String(n), label: `${n} ${n === 1 ? 'person' : 'people'}` })),
+];

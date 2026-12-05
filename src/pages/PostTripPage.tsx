@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Button, Card, Field, PageTitle, SelectField, TextArea } from '../components/ui';
 import { useUser } from '../hooks/auth';
 import { useProfiles } from '../hooks/live';
@@ -7,14 +7,19 @@ import { postTrip } from '../services/data';
 import { dollars, localDay } from '../utilities/format';
 import { driverGetsBack, sharePerRider } from '../utilities/trips';
 
+/** A "YYYY-MM-DD" day from the link, if it's real and not in the past. */
+const validDay = (day: string | null) => (day && /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= localDay() ? day : '');
+
 const SEAT_OPTIONS = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: String(n), label: `${n} seat${n > 1 ? 's' : ''}` }));
 
 export const PostTripPage = () => {
   const user = useUser();
   const name = useProfiles().get(user.email)?.name ?? user.displayName;
   const navigate = useNavigate();
+  // A trip plan with no rides links here as /rides/new?to=Madison, WI&date=2026-12-20.
+  const [params] = useSearchParams();
   const [form, setForm] = useState({
-    from: 'Evanston', to: '', date: '', time: '', seats: '2', totalCost: '', car: '', note: '',
+    from: 'Evanston', to: params.get('to') ?? '', date: validDay(params.get('date')), time: '', seats: '2', totalCost: '', car: '', note: '',
     roundTrip: false, backDate: '', backTime: '',
   });
   const [saving, setSaving] = useState(false);

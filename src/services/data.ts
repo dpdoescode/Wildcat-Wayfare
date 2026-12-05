@@ -76,6 +76,14 @@ export const postPlan = async (plan: NewPlan) => {
   track({ name: 'post_plan', params: { kind: plan.kind } });
 };
 
+/** What a host can change after posting. Who's going, the host and cancelling are handled elsewhere. */
+export type PlanEdit = Pick<Plan, 'title' | 'kind' | 'place' | 'date' | 'time' | 'spots' | 'cost' | 'note'>;
+
+export const updatePlan = async (planId: string, edit: PlanEdit) => {
+  await updateDoc(doc(db, 'plans', planId), { ...edit, editedAt: serverTimestamp() });
+  track({ name: 'edit_plan' });
+};
+
 export const joinPlan = async (planId: string, email: string) => {
   await updateDoc(doc(db, 'plans', planId), { going: arrayUnion(email) });
   track({ name: 'join_plan' });

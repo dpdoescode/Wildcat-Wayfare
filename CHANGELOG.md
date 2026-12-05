@@ -2,6 +2,13 @@
 
 Every change to Wildcat Wayfare that users could notice. Use a `## YYYY-MM-DD — Title` heading, then one `- ` bullet per change. Mention the feedback that prompted a change when there was some.
 
+## 2026-12-02 — Edit plans, and find a ride to trips away
+
+- Hosts can edit a plan after posting it: what, where, when, how many can join, cost and details. People who joined stay joined, and the plan shows an "Edited" tag. A host can't set fewer spots than the people already going.
+- Trips away now show how to get there: rides to the plan's town on the day or up to 3 days before, with a "See rides" link that opens Rides already searched for that town. If you're already driving or riding there, the plan says so.
+- When there are no rides yet, "Offer a ride" opens the ride form with the destination and day already filled in.
+- For a trip away, "Where" is now required and asks for the town, so rides can be matched to it.
+
 ## 2026-12-02 — Find people to spend break with
 
 The app is now about not spending break alone. Rides are one part of it.
